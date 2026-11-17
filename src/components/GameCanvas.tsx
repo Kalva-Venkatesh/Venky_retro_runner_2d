@@ -28,13 +28,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       if (!parent) return;
 
       const rect = parent.getBoundingClientRect();
-      // Ideal crisp internal resolution
-      const targetAspect = 16 / 9;
-      let width = rect.width;
-      let height = rect.height;
+      if (rect.width <= 0 || rect.height <= 0) return;
 
-      canvas.width = Math.max(960, Math.floor(width));
-      canvas.height = Math.max(540, Math.floor(height));
+      // Keep the game world's aspect ratio aligned with the visible viewport.
+      const scale = Math.max(960 / rect.width, 540 / rect.height);
+      canvas.width = Math.round(rect.width * scale);
+      canvas.height = Math.round(rect.height * scale);
     };
 
     updateSize();

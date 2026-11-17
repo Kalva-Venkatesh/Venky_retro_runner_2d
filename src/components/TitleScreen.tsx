@@ -75,7 +75,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const currentTheme = stageThemes[currentLevel.theme] || stageThemes.emerald;
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col justify-between p-4 sm:p-6 md:p-8 bg-radial from-slate-900/95 via-[#070b14] to-[#04060a] text-slate-100 overflow-y-auto overflow-x-hidden select-none">
+    <div className="title-screen absolute inset-0 z-30 flex flex-col justify-between p-3 sm:p-6 md:p-8 bg-radial from-slate-900/95 via-[#070b14] to-[#04060a] text-slate-100 overflow-y-auto overflow-x-hidden select-none">
       {/* Background ambient grid & lighting */}
       <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[340px] bg-cyan-600/10 rounded-full blur-3xl pointer-events-none" />
@@ -117,7 +117,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       {/* Main Centerpiece Area: Hero & Stage Selection */}
-      <div className="relative z-10 my-auto py-4 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+      <div className="title-main relative z-10 my-auto py-4 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-5 lg:gap-12">
         {/* Left Column: Atmospheric Intro & Hero Showcase */}
         <div className="flex flex-col items-center lg:items-start text-center lg:text-left max-w-lg">
           {/* Tagline kicker */}
@@ -139,7 +139,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </p>
 
           {/* Character Collectible Sticker Frame */}
-          <div className="relative group my-3">
+          <div className="title-sticker relative group my-3">
             {/* White Vinyl Die-Cut Sticker Outer Border */}
             <div className="relative bg-gradient-to-b from-white via-slate-100 to-slate-200 p-1.5 rounded-2xl shadow-[0_16px_36px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.2)] -rotate-2 hover:rotate-0 transition-transform duration-300">
               {/* Inner Card Container */}
@@ -204,7 +204,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
 
           {/* Stage Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
             {LEVELS.map((lvl, idx) => {
               const isSelected = selectedStage === idx;
               const themeInfo = stageThemes[lvl.theme] || stageThemes.emerald;
@@ -215,7 +215,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 <button
                   key={lvl.id}
                   onClick={() => onSelectStage(idx)}
-                  className={`p-3 rounded-xl text-left border transition-all cursor-pointer relative overflow-hidden group ${
+                  className={`p-2.5 sm:p-3 rounded-xl text-left border transition-all cursor-pointer relative overflow-hidden group ${
                     isSelected
                       ? 'bg-slate-800/90 border-cyan-400 shadow-lg shadow-cyan-500/10 ring-1 ring-cyan-400'
                       : 'bg-slate-900/60 border-slate-800 hover:bg-slate-800/60 hover:border-slate-700 text-slate-400'
@@ -257,7 +257,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       {/* Bottom Flat Control Hint Strip */}
-      <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
+      <div className="title-footer relative z-10 w-full max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
           <div className="flex items-center gap-1.5 text-slate-300 font-medium">
             <Keyboard size={14} className="text-cyan-400" />

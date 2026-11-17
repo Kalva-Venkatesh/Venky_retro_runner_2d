@@ -15,6 +15,10 @@ export const TouchControls: React.FC<TouchControlsProps> = ({ onInput }) => {
       e.preventDefault();
       onInput(action, false);
     },
+    onTouchCancel: (e: React.TouchEvent) => {
+      e.preventDefault();
+      onInput(action, false);
+    },
     onMouseDown: (e: React.MouseEvent) => {
       e.preventDefault();
       onInput(action, true);
@@ -30,7 +34,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({ onInput }) => {
   });
 
   return (
-    <div className="absolute inset-x-0 bottom-3 pointer-events-none z-20 px-4 flex items-end justify-between select-none">
+    <div className="touch-controls absolute inset-x-0 pointer-events-none z-20 flex items-end justify-between select-none">
       {/* Left: Direction Pad */}
       <div className="flex items-center gap-2 pointer-events-auto">
         <button

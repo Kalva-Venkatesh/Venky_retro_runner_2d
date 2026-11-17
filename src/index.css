@@ -2,14 +2,99 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
     overflow: hidden;
+    overscroll-behavior: none;
     background-color: #090d16;
     color: #f1f5f9;
+  }
+}
+
+#root {
+  height: 100dvh;
+}
+
+.title-screen {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+}
+
+.touch-controls {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  touch-action: none;
+}
+
+.touch-controls button {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .title-screen {
+    padding: 0.5rem max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+    overflow-y: auto;
+  }
+
+  .title-main {
+    flex: 1;
+    flex-direction: row;
+    min-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    gap: 1.25rem;
+  }
+
+  .title-main > :first-child,
+  .title-main > :last-child {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .title-main > :first-child {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .title-main h1 {
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.75rem, 5vh, 2.5rem);
+  }
+
+  .title-main p {
+    margin-bottom: 0.5rem;
+    font-size: 0.7rem;
+    line-height: 1.45;
+  }
+
+  .title-sticker,
+  .title-footer > :first-child {
+    display: none;
+  }
+
+  .title-footer {
+    padding-top: 0.35rem;
+    font-size: 0.65rem;
+  }
+
+  .title-footer > :last-child {
+    margin: 0 auto;
   }
 }
 
