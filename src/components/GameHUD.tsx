@@ -33,9 +33,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onPause,
 }) => {
   return (
-    <div className="absolute inset-0 pointer-events-none select-none p-4 md:p-6 flex flex-col justify-between z-10">
+    <div className="game-hud absolute inset-0 pointer-events-none select-none p-4 md:p-6 flex flex-col justify-between z-10">
       {/* Top Header Cluster */}
-      <div className="flex items-start justify-between gap-4">
+      <div className="game-hud-top flex items-start justify-between gap-4">
         {/* Left: Health & Powerups */}
         <div className="flex flex-col gap-2">
           {/* Health Hearts */}
@@ -88,7 +88,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         {/* Right: Metrics & Controls */}
         <div className="flex items-center gap-3">
           {/* Stats Cluster */}
-          <div className="flex items-center gap-3 bg-slate-950/80 px-3.5 py-2 rounded-lg border border-slate-800 shadow-sm text-xs font-mono-numbers">
+          <div className="game-hud-stats flex items-center gap-3 bg-slate-950/80 px-3.5 py-2 rounded-lg border border-slate-800 shadow-sm text-xs font-mono-numbers">
             {/* Coins */}
             <div className="flex items-center gap-1.5 text-amber-400">
               <Coins size={15} />
@@ -103,10 +103,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <span>{stats.gems}</span>
             </div>
 
-            <span className="text-slate-700">|</span>
+            <span className="game-hud-score-divider text-slate-700">|</span>
 
             {/* Score */}
-            <div className="flex items-center gap-1.5 text-slate-200">
+            <div className="game-hud-score flex items-center gap-1.5 text-slate-200">
               <Trophy size={15} className="text-emerald-400" />
               <span>{stats.score.toLocaleString()}</span>
             </div>
@@ -139,7 +139,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       </div>
 
       {/* Bottom Hint Strip */}
-      <div className="flex items-center justify-between text-xs text-slate-400 font-mono-numbers tracking-tight">
+      <div className="game-hud-footer flex items-center justify-between text-xs text-slate-400 font-mono-numbers tracking-tight">
         <div className="hidden md:flex items-center gap-3 bg-slate-950/70 px-3 py-1 rounded-md border border-slate-800/80">
           <span>A/D · Move</span>
           <span>·</span>

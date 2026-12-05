@@ -15,16 +15,11 @@ import { GameEngine } from './game/engine';
 import { GameScreen, GameStats } from './types/game';
 import { soundManager } from './audio/soundManager';
 import { LEVELS } from './game/levels';
-import { Smartphone } from 'lucide-react';
 
 export default function App() {
   const [screen, setScreen] = useState<GameScreen>('TITLE');
   const [selectedStage, setSelectedStage] = useState<number>(0);
   const [isMuted, setIsMuted] = useState<boolean>(soundManager.getMuted());
-  const [isTouchDevice, setIsTouchDevice] = useState<boolean>(false);
-  const [isPortrait, setIsPortrait] = useState<boolean>(false);
-  const [showTouchControls, setShowTouchControls] = useState<boolean>(true);
-
   // Engine instance
   const engineRef = useRef<GameEngine | null>(null);
 
@@ -49,39 +44,6 @@ export default function App() {
     speedTimer: 0,
     stageTitle: 'Stage 1: Emerald Haven',
   });
-
-  // Detect touch device
-  useEffect(() => {
-    const checkTouch = () => {
-      return (
-        'ontouchstart' in window ||
-        navigator.maxTouchPoints > 0 ||
-        window.matchMedia('(pointer: coarse)').matches
-      );
-    };
-    const portraitQuery = window.matchMedia('(orientation: portrait)');
-    const updateDeviceLayout = () => {
-      setIsTouchDevice(checkTouch());
-      setIsPortrait(portraitQuery.matches);
-    };
-
-    updateDeviceLayout();
-    window.addEventListener('resize', updateDeviceLayout);
-    portraitQuery.addEventListener('change', updateDeviceLayout);
-    return () => {
-      window.removeEventListener('resize', updateDeviceLayout);
-      portraitQuery.removeEventListener('change', updateDeviceLayout);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (screen !== 'PLAYING' || !isTouchDevice || !engineRef.current) return;
-    if (isPortrait) {
-      engineRef.current.pause();
-    } else {
-      engineRef.current.resume();
-    }
-  }, [screen, isTouchDevice, isPortrait]);
 
   // Sync HUD on stats update
   const handleStatsUpdate = useCallback((newStats: GameStats) => {
@@ -165,14 +127,14 @@ export default function App() {
     setScreen('GAME_OVER');
   }, []);
 
-  const handleTouchInput = (
+  const handleTouchInput = useCallback((
     action: 'left' | 'right' | 'jump' | 'crouch' | 'run' | 'wave',
     isPressed: boolean
   ) => {
     if (engineRef.current) {
       engineRef.current.handleTouchInput(action, isPressed);
     }
-  };
+  }, []);
 
   return (
     <div className="relative w-screen h-[100dvh] overflow-hidden bg-slate-950 font-sans select-none">
@@ -216,24 +178,9 @@ export default function App() {
         />
       )}
 
-      {/* On-Screen Touch Controls (shown on touch devices or always available during play) */}
-      {screen === 'PLAYING' && showTouchControls && (
+      {/* On-Screen Controls */}
+      {screen === 'PLAYING' && (
         <TouchControls onInput={handleTouchInput} />
-      )}
-
-      {screen === 'PLAYING' && isTouchDevice && isPortrait && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/95 px-8 text-center">
-          <div className="flex max-w-xs flex-col items-center">
-            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/10 text-cyan-300">
-              <Smartphone size={30} className="rotate-90" />
-            </div>
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-300">Landscape recommended</p>
-            <h2 className="mt-2 text-2xl font-black text-white">Rotate your device</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">
-              Turn your phone sideways to continue your expedition. The game is paused until you do.
-            </p>
-          </div>
-        </div>
       )}
 
       {/* Pause Modal */}

@@ -38,6 +38,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     updateSize();
     window.addEventListener('resize', updateSize);
+    const resizeObserver = new ResizeObserver(updateSize);
+    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
 
     const engine = new GameEngine(canvas, {
       onStatsUpdate,
@@ -50,6 +52,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     return () => {
       window.removeEventListener('resize', updateSize);
+      resizeObserver.disconnect();
       engine.stop();
     };
   }, []);
@@ -58,7 +61,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     <div className="absolute inset-0 w-full h-full overflow-hidden bg-slate-950 flex items-center justify-center">
       <canvas
         ref={canvasRef}
-        className="w-full h-full object-cover block select-none pointer-events-auto"
+        className="w-full h-full object-cover block select-none pointer-events-auto touch-none"
         tabIndex={0}
       />
     </div>

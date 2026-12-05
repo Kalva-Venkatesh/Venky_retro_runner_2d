@@ -1,97 +1,107 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Zap, Hand } from 'lucide-react';
 
+type TouchAction = 'left' | 'right' | 'jump' | 'crouch' | 'run' | 'wave';
+
 interface TouchControlsProps {
-  onInput: (action: 'left' | 'right' | 'jump' | 'crouch' | 'run' | 'wave', isPressed: boolean) => void;
+  onInput: (action: TouchAction, isPressed: boolean) => void;
 }
 
 export const TouchControls: React.FC<TouchControlsProps> = ({ onInput }) => {
-  const bindTouch = (action: 'left' | 'right' | 'jump' | 'crouch' | 'run' | 'wave') => ({
-    onTouchStart: (e: React.TouchEvent) => {
-      e.preventDefault();
-      onInput(action, true);
-    },
-    onTouchEnd: (e: React.TouchEvent) => {
-      e.preventDefault();
+  const activePointers = useRef(new Map<number, TouchAction>());
+
+  useEffect(() => {
+    return () => {
+      const activeActions = new Set(activePointers.current.values());
+      activePointers.current.clear();
+      activeActions.forEach((action) => onInput(action, false));
+    };
+  }, [onInput]);
+
+  const press = (event: React.PointerEvent<HTMLButtonElement>, action: TouchAction) => {
+    event.preventDefault();
+    if (activePointers.current.has(event.pointerId)) return;
+
+    const alreadyPressed = [...activePointers.current.values()].includes(action);
+    activePointers.current.set(event.pointerId, action);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (!alreadyPressed) onInput(action, true);
+  };
+
+  const release = (event: React.PointerEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    const action = activePointers.current.get(event.pointerId);
+    if (!action) return;
+
+    activePointers.current.delete(event.pointerId);
+    if (![...activePointers.current.values()].includes(action)) {
       onInput(action, false);
-    },
-    onTouchCancel: (e: React.TouchEvent) => {
-      e.preventDefault();
-      onInput(action, false);
-    },
-    onMouseDown: (e: React.MouseEvent) => {
-      e.preventDefault();
-      onInput(action, true);
-    },
-    onMouseUp: (e: React.MouseEvent) => {
-      e.preventDefault();
-      onInput(action, false);
-    },
-    onMouseLeave: (e: React.MouseEvent) => {
-      e.preventDefault();
-      onInput(action, false);
-    },
+    }
+  };
+
+  const bindPointer = (action: TouchAction) => ({
+    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => press(event, action),
+    onPointerUp: release,
+    onPointerCancel: release,
+    onLostPointerCapture: release,
   });
 
   return (
     <div className="touch-controls absolute inset-x-0 pointer-events-none z-20 flex items-end justify-between select-none">
-      {/* Left: Direction Pad */}
-      <div className="flex items-center gap-2 pointer-events-auto">
+      <div className="touch-control-group flex items-center pointer-events-auto">
         <button
-          {...bindTouch('left')}
+          {...bindPointer('left')}
+          type="button"
           aria-label="Move Left"
-          className="w-14 h-14 rounded-2xl bg-slate-900/80 active:bg-slate-700/90 border border-slate-700 text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+          className="touch-control-button touch-control-direction"
         >
-          <ArrowLeft size={24} />
+          <ArrowLeft />
         </button>
-
         <button
-          {...bindTouch('right')}
+          {...bindPointer('right')}
+          type="button"
           aria-label="Move Right"
-          className="w-14 h-14 rounded-2xl bg-slate-900/80 active:bg-slate-700/90 border border-slate-700 text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+          className="touch-control-button touch-control-direction"
         >
-          <ArrowRight size={24} />
+          <ArrowRight />
         </button>
-
         <button
-          {...bindTouch('crouch')}
+          {...bindPointer('crouch')}
+          type="button"
           aria-label="Crouch"
-          className="w-12 h-12 rounded-xl bg-slate-900/70 active:bg-slate-700 border border-slate-700 text-slate-300 flex items-center justify-center active:scale-95 transition-transform"
+          className="touch-control-button touch-control-secondary"
         >
-          <ArrowDown size={20} />
+          <ArrowDown />
         </button>
       </div>
 
-      {/* Right: Actions (Jump, Sprint, Wave) */}
-      <div className="flex items-center gap-2.5 pointer-events-auto">
-        {/* Wave Action */}
+      <div className="touch-control-group flex items-center pointer-events-auto">
         <button
-          {...bindTouch('wave')}
+          {...bindPointer('wave')}
+          type="button"
           aria-label="Wave Greeting"
           title="Wave Greeting (E)"
-          className="w-12 h-12 rounded-xl bg-sky-950/80 active:bg-sky-800 border border-sky-600/70 text-sky-300 flex items-center justify-center active:scale-95 transition-transform"
+          className="touch-control-button touch-control-secondary touch-control-wave"
         >
-          <Hand size={20} />
+          <Hand />
         </button>
-
-        {/* Sprint / Run */}
         <button
-          {...bindTouch('run')}
+          {...bindPointer('run')}
+          type="button"
           aria-label="Sprint"
           title="Sprint (Shift)"
-          className="w-12 h-12 rounded-xl bg-amber-950/80 active:bg-amber-800 border border-amber-600/70 text-amber-300 flex items-center justify-center active:scale-95 transition-transform"
+          className="touch-control-button touch-control-secondary touch-control-run"
         >
-          <Zap size={20} />
+          <Zap />
         </button>
-
-        {/* Jump */}
         <button
-          {...bindTouch('jump')}
+          {...bindPointer('jump')}
+          type="button"
           aria-label="Jump"
           title="Jump (Space)"
-          className="w-16 h-16 rounded-2xl bg-emerald-600/90 active:bg-emerald-500 border border-emerald-400 text-white flex items-center justify-center shadow-xl active:scale-95 transition-transform font-bold text-sm tracking-wider"
+          className="touch-control-button touch-control-jump"
         >
-          <ArrowUp size={28} />
+          <ArrowUp />
         </button>
       </div>
     </div>
